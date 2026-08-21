@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Isuzu Eco-Driving Challenge - แข่งขันประหยัดน้ำมัน</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Prompt', 'sans-serif'],
+                    },
+                    colors: {
+                        isuzu: {
+                            red: '#E2001A',
+                            darkred: '#990011',
+                            black: '#0D0F12',
+                            dark: '#18181B',
+                            lightbg: '#1F1F23',
+                            accent: '#10B981',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Prompt', sans-serif;
+            background-color: #08090b;
+            color: #ffffff;
+            touch-action: manipulation;
+            overflow-x: hidden;
+        }
+        .bg-gradient-isuzu {
+            background: linear-gradient(135deg, #1f1f23 0%, #0d0f12 100%);
+        }
+        .btn-isuzu {
+            background: linear-gradient(180deg, #E2001A 0%, #990011 100%);
+            box-shadow: 0 4px 15px rgba(226, 0, 26, 0.4);
+        }
+        .btn-isuzu:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 8px rgba(226, 0, 26, 0.4);
+        }
+        .glass-panel {
+            background: rgba(24, 24, 27, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #121316;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3f3f46;
+            border-radius: 3px;
+        }
+        @keyframes pulse-green {
+            0%, 100% { box-shadow: 0 0 15px rgba(16, 185, 129, 0.4); }
+            50% { box-shadow: 0 0 25px rgba(16, 185, 129, 0.8); }
+        }
+        .eco-glow {
+            animation: pulse-green 2s infinite;
+        }
+        @keyframes float-badge {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .floating {
+            animation: float-badge 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 md:p-4 bg-zinc-950">
+
+    <!-- Mobile App Frame Container -->
+    <div class="w-full max-w-md h-screen md:h-[844px] bg-gradient-isuzu md:rounded-3xl shadow-2xl relative overflow-hidden flex flex-col border-0 md:border md:border-zinc-800">
+        
+        <!-- Header Navigation Bar -->
+        <header class="bg-zinc-900/95 border-b border-zinc-800 px-4 py-3 flex items-center justify-between shrink-0 z-30">
+            <div class="flex items-center space-x-2">
+                <div class="bg-red-600 text-white font-black italic tracking-wider text-lg px-2.5 py-0.5 rounded shadow-md">
+                    ISUZU
+                </div>
+                <div class="border-l border-zinc-700 pl-2">
+                    <span class="text-xs font-bold text-white block leading-none">ECO-DRIVING</span>
+                    <span class="text-[9px] text-zinc-400">Canva Embedded Challenge</span>
+                </div>
+            </div>
+            <button id="adminBtn" onclick="toggleAdminModal()" class="text-xs bg-zinc-800 hover:bg-zinc-700 active:bg-zinc-600 text-zinc-200 px-3 py-1.5 rounded-full flex items-center space-x-1.5 border border-zinc-700 transition">
+                <i class="fa-solid fa-table text-red-500"></i>
+                <span id="leadCountBadge" class="font-medium">0 รายการ</span>
+            </button>
+        </header>
+
+        <!-- Main Screen Viewport Container -->
+        <main class="flex-1 relative overflow-y-auto overflow-x-hidden flex flex-col">
+
+            <!-- SCREEN 1: REGISTER FORM -->
+            <section id="screen-register" class="p-5 flex flex-col flex-1 justify-between transition-all duration-300">
+                <div>
+                    <!-- Hero Banner -->
+                    <div class="relative rounded-2xl overflow-hidden mb-5 border border-zinc-800 bg-zinc-900/90 p-4 text-center shadow-lg">
+                        <div class="absolute -top-10 -right-10 w-32 h-32 bg-red-600/20 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="relative z-10">
+                            <span class="inline-flex items-center bg-red-500/10 text-red-400 text-xs font-semibold px-3 py-1 rounded-full mb-2 border border-red-500/20 floating">
+                                <i class="fa-solid fa-leaf text-emerald-400 mr-1.5"></i> กิจกรรมแข่งขันประหยัดน้ำมัน
+                            </span>
+                            <h1 class="text-2xl font-black text-white tracking-tight">ISUZU ECO-CHALLENGE</h1>
+                            <p class="text-xs text-zinc-400 mt-1">ลงทะเบียนรับสิทธิ์ทดสอบความประหยัด พร้อมลุ้นรับรางวัลพิเศษ</p>
+                        </div>
+                    </div>
+
+                    <!-- Registration Form -->
+                    <form id="registerForm" onsubmit="handleRegisterSubmit(event)" class="space-y-4">
+                        <!-- Full Name -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">
+                                ชื่อ–นามสกุล <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+                                <input type="text" id="regName" required placeholder="นายสมชาย ใจดี" 
+                                    class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Phone Number -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">
+                                เบอร์โทรศัพท์ <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-phone absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+                                <input type="tel" id="regPhone" required pattern="[0-9]{9,10}" placeholder="0812345678" 
+                                    class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition">
+                            </div>
+                        </div>
+
+                        <!-- Isuzu Model Dropdown (ครบทุกรุ่น) -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">
+                                รุ่นรถ ISUZU ที่ท่านใช้งานหรือสนใจ <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-truck-pickup absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+                                <select id="regModel" required class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2.5 pl-10 pr-8 text-sm text-white appearance-none focus:outline-none focus:border-red-500 focus:ring-1 focus:ring-red-500 transition">
+                                    <option value="" disabled selected>-- เลือกรุ่นรถ Isuzu --</option>
+                                    <optgroup label="รถปิกอัพ ISUZU D-MAX">
+                                        <option value="D-MAX V-Cross 4x4">All-New Isuzu D-Max V-Cross 4x4</option>
+                                        <option value="D-MAX Hi-Lander 4 Door">Isuzu D-Max Hi-Lander 4 ประตู</option>
+                                        <option value="D-MAX Hi-Lander 2 Door">Isuzu D-Max Hi-Lander 2 ประตู</option>
+                                        <option value="D-MAX Cab4">Isuzu D-Max Cab4</option>
+                                        <option value="D-MAX Spacecab">Isuzu D-Max Spacecab</option>
+                                        <option value="D-MAX Spark (Single Cab)">Isuzu D-Max Spark (ตอนเดียว)</option>
+                                        <option value="D-MAX EV Concept">Isuzu D-Max EV Concept (รถไฟฟ้า 100%)</option>
+                                    </optgroup>
+                                    <optgroup label="รถอเนกประสงค์ ISUZU MU-X">
+                                        <option value="MU-X RS">All-New Isuzu MU-X RS</option>
+                                        <option value="MU-X Ultimate">All-New Isuzu MU-X Ultimate</option>
+                                        <option value="MU-X Elegant">All-New Isuzu MU-X Elegant</option>
+                                        <option value="MU-X Active">All-New Isuzu MU-X Active</option>
+                                    </optgroup>
+                                    <optgroup label="รถบรรทุกเพื่อการพาณิชย์ (Isuzu Trucks)">
+                                        <option value="ISUZU ELF (N-Series)">Isuzu Light Duty Truck (ELF / N-Series)</option>
+                                        <option value="ISUZU Forward (FRR/FTR)">Isuzu Medium Duty Truck (FRR / FTR)</option>
+                                        <option value="ISUZU King of Trucks (GXZ/FYH/FXZ)">Isuzu Heavy Duty Truck (GXZ / FYH / FXZ)</option>
+                                    </optgroup>
+                                    <optgroup label="อื่นๆ / ยังไม่มีรถ">
+                                        <option value="Isuzu รุ่นเดิม/คลาสสิก">Isuzu รุ่นเดิม (TFR / Dragon Eyes / D-Max Gen 1-2)</option>
+                                        <option value="ยังไม่มีรถ Isuzu (สนใจซื้อคันแรก)">ยังไม่มีรถ Isuzu (กำลังสนใจซื้อคันแรก)</option>
+                                    </optgroup>
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <!-- PDPA Consent Checkbox -->
+                        <div class="pt-2">
+                            <label class="flex items-start space-x-3 cursor-pointer">
+                                <input type="checkbox" id="regPdpa" required class="mt-0.5 w-4 h-4 rounded bg-zinc-900 border-zinc-700 text-red-600 focus:ring-red-500">
+                                <span class="text-[11px] text-zinc-400 leading-snug">
+                                    ยินยอมให้บริษัทฯ เก็บรวบรวม ใช้ และเปิดเผยข้อมูลเพื่อการติดต่อกลับและนำเสนอสิทธิประโยชน์โปรโมชันตามกฎหมาย PDPA
+                                </span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="w-full btn-isuzu text-white font-bold py-3.5 px-4 rounded-xl text-base flex items-center justify-center space-x-2 mt-4 transition">
+                            <span>เข้าสู่เกมแข่งประหยัดน้ำมัน</span>
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="text-center text-[10px] text-zinc-600 mt-6">
+                    © ISUZU Eco-Driving Challenge • Canva Code Web App
+                </div>
+            </section>
+
+            <!-- SCREEN 2: GAMEPLAY SCREEN -->
+            <section id="screen-game" class="hidden flex-1 flex-col relative bg-zinc-950 overflow-hidden">
+                <!-- Top HUD Dashboard -->
+                <div class="bg-zinc-900/90 border-b border-zinc-800 p-3 grid grid-cols-3 gap-2 text-center z-20">
+                    <div class="bg-zinc-950/80 p-2 rounded-xl border border-zinc-800/80">
+                        <div class="text-[10px] text-zinc-400">เวลาเหลือ</div>
+                        <div id="gameTimer" class="text-lg font-black text-amber-400">45s</div>
+                    </div>
+                    <div class="bg-zinc-950/80 p-2 rounded-xl border border-zinc-800/80">
+                        <div class="text-[10px] text-zinc-400">อัตราประหยัด</div>
+                        <div id="gameKmPerLiter" class="text-base font-bold text-emerald-400">18.5 <span class="text-[10px] text-zinc-400">กม./ล.</span></div>
+                    </div>
+                    <div class="bg-zinc-950/80 p-2 rounded-xl border border-zinc-800/80">
+                        <div class="text-[10px] text-zinc-400">คะแนน Eco</div>
+                        <div id="gameScore" class="text-lg font-black text-white">0</div>
+                    </div>
+                </div>
+
+                <!-- Canvas Game Viewport -->
+                <div class="relative flex-1 bg-zinc-900 overflow-hidden flex items-center justify-center">
+                    <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+                    <!-- Overlay Start Instructions Modal -->
+                    <div id="gameStartOverlay" class="absolute inset-0 bg-zinc-950/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center z-30">
+                        <div class="w-16 h-16 bg-red-600/20 text-red-500 rounded-full flex items-center justify-center text-2xl mb-3 border border-red-500/30">
+                            <i class="fa-solid fa-gauge-high"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-white mb-1">เทคนิคการขับขี่ประหยัดน้ำมัน</h2>
+                        <div class="text-xs text-zinc-300 mb-5 max-w-xs space-y-2 text-left bg-zinc-900 p-3.5 rounded-xl border border-zinc-800">
+                            <p class="flex items-start space-x-2">
+                                <span class="text-emerald-400 font-bold">1.</span>
+                                <span>เหยียบคันเร่งค้างเพื่อเลี้ยงรอบให้อยู่ในโซน <span class="text-emerald-400 font-bold">[ECO ZONE]</span></span>
+                            </p>
+                            <p class="flex items-start space-x-2">
+                                <span class="text-blue-400 font-bold">2.</span>
+                                <span>เปลี่ยนเลนเพื่อเก็บหยดน้ำมัน <i class="fa-solid fa-droplet text-blue-400"></i> เพิ่มคะแนน</span>
+                            </p>
+                            <p class="flex items-start space-x-2">
+                                <span class="text-amber-400 font-bold">3.</span>
+                                <span>หลบสิ่งกีดขวาง <i class="fa-solid fa-triangle-exclamation text-amber-400"></i> เพื่อป้องกันเสียน้ำมัน</span>
+                            </p>
+                        </div>
+                        <button onclick="startGameLoop()" class="btn-isuzu text-white font-bold px-8 py-3.5 rounded-full text-sm shadow-lg flex items-center space-x-2">
+                            <i class="fa-solid fa-play"></i>
+                            <span>เริ่มการแข่งขัน (45 วินาที)</span>
+                        </button>
+                    </div>
+
+                    <!-- Interactive RPM Eco Gauge Overlay Bar -->
+                    <div class="absolute top-4 left-1/2 -translate-x-1/2 bg-zinc-950/90 backdrop-blur-md px-4 py-2 rounded-full border border-zinc-800 flex items-center space-x-3 pointer-events-none z-10 shadow-xl">
+                        <span class="text-[10px] font-bold text-zinc-400">RPM</span>
+                        <div class="w-32 h-3 bg-zinc-800 rounded-full overflow-hidden relative border border-zinc-700">
+                            <!-- Eco zone range marker (1500-2500 RPM) -->
+                            <div class="absolute left-[30%] w-[35%] h-full bg-emerald-500/30"></div>
+                            <!-- Live Needle Indicator -->
+                            <div id="rpmBar" class="h-full bg-gradient-to-r from-blue-500 via-emerald-400 to-red-500 w-[20%] transition-all duration-75"></div>
+                        </div>
+                        <span id="rpmStatus" class="text-[10px] font-bold text-emerald-400">ECO</span>
+                    </div>
+                </div>
+
+                <!-- Mobile Touch Controls -->
+                <div class="p-3 bg-zinc-900 border-t border-zinc-800 grid grid-cols-3 gap-2 z-20">
+                    <button id="btnLeft" class="bg-zinc-800 active:bg-zinc-700 text-white py-3.5 rounded-2xl flex items-center justify-center text-xl border border-zinc-700 active:scale-95 transition">
+                        <i class="fa-solid fa-chevron-left"></i>
+                    </button>
+                    
+                    <!-- Accelerator Pedal Button -->
+                    <button id="btnPedal" class="bg-gradient-to-b from-zinc-700 to-zinc-800 active:from-red-600 active:to-red-800 text-white py-3.5 rounded-2xl flex flex-col items-center justify-center border border-zinc-600 shadow-inner select-none active:scale-95 transition">
+                        <i class="fa-solid fa-shoe-prints text-xs text-amber-400 mb-0.5"></i>
+                        <span class="text-xs font-bold tracking-wide">เหยียบคันเร่ง</span>
+                    </button>
+
+                    <button id="btnRight" class="bg-zinc-800 active:bg-zinc-700 text-white py-3.5 rounded-2xl flex items-center justify-center text-xl border border-zinc-700 active:scale-95 transition">
+                        <i class="fa-solid fa-chevron-right"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- GAME OVER RESULT SCREEN -->
+            <section id="screen-result" class="hidden p-5 flex flex-col flex-1 justify-between transition-all duration-300">
+                <div>
+                    <!-- Result Badge -->
+                    <div class="text-center my-3">
+                        <div class="w-20 h-20 bg-emerald-500/10 border-2 border-emerald-500 text-emerald-400 rounded-full flex items-center justify-center text-3xl mx-auto mb-3 eco-glow">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <span class="text-xs font-bold text-emerald-400 bg-emerald-950/80 px-3 py-1 rounded-full border border-emerald-800/50">
+                            ผลการขับขี่ประหยัดน้ำมัน
+                        </span>
+                        <h2 id="resultRankTitle" class="text-xl font-black text-white mt-2">สุดยอดนักขับ Isuzu Blue Power!</h2>
+                        <p id="resultModelText" class="text-xs text-zinc-400">รุ่นรถ: ISUZU D-MAX</p>
+                    </div>
+
+                    <!-- Metrics Grid Cards -->
+                    <div class="grid grid-cols-2 gap-3 mb-4">
+                        <div class="bg-zinc-900 p-3.5 rounded-2xl border border-zinc-800 text-center">
+                            <i class="fa-solid fa-gas-pump text-red-500 mb-1 text-base"></i>
+                            <div class="text-[10px] text-zinc-400">อัตราประหยัดเฉลี่ย</div>
+                            <div id="resKmL" class="text-xl font-black text-white">22.4 <span class="text-xs text-zinc-400 font-normal">กม./ล.</span></div>
+                        </div>
+                        <div class="bg-zinc-900 p-3.5 rounded-2xl border border-zinc-800 text-center">
+                            <i class="fa-solid fa-star text-amber-400 mb-1 text-base"></i>
+                            <div class="text-[10px] text-zinc-400">คะแนนสะสมรวม</div>
+                            <div id="resScore" class="text-xl font-black text-amber-400">1,450</div>
+                        </div>
+                    </div>
+
+                    <div class="bg-zinc-900/90 border border-zinc-800 p-3.5 rounded-xl text-xs text-zinc-300 mb-4 flex items-center space-x-3">
+                        <i class="fa-solid fa-circle-check text-emerald-400 text-xl shrink-0"></i>
+                        <span>การขับขี่สไตล์ Isuzu ช่วยรักษารอบเครื่องยนต์และประหยัดน้ำมันได้สูงสุดถึง 20%!</span>
+                    </div>
+                </div>
+
+                <button onclick="goToSurvey()" class="w-full btn-isuzu text-white font-bold py-3.5 px-4 rounded-xl text-base flex items-center justify-center space-x-2 transition">
+                    <span>ทำแบบสอบถาม Customer Insight</span>
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </section>
+
+            <!-- SCREEN 3: CUSTOMER INSIGHT SURVEY -->
+            <section id="screen-survey" class="hidden p-5 flex flex-col flex-1 justify-between transition-all duration-300">
+                <div>
+                    <div class="border-b border-zinc-800 pb-3 mb-4">
+                        <span class="text-[10px] font-bold text-red-500 tracking-wider uppercase">Screen 3 • Customer Insight</span>
+                        <h2 class="text-lg font-bold text-white">แบบสอบถามความพึงพอใจ</h2>
+                        <p class="text-xs text-zinc-400">ตอบคำถาม 4 ข้อสั้นๆ เพื่อบันทึกข้อมูลเข้าสู่ Canva Sheet</p>
+                    </div>
+
+                    <form id="surveyForm" onsubmit="handleSurveySubmit(event)" class="space-y-4">
+                        <!-- Q1: Rating 1-5 Stars -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-2">
+                                1. ให้คะแนนประสบการณ์การเล่นเกม (1–5 ดาว) <span class="text-red-500">*</span>
+                            </label>
+                            <div class="flex items-center justify-around bg-zinc-900 p-3 rounded-xl border border-zinc-800" id="starRatingGroup">
+                                <button type="button" onclick="setRating(1)" class="star-btn text-2xl text-zinc-600 transition-colors"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setRating(2)" class="star-btn text-2xl text-zinc-600 transition-colors"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setRating(3)" class="star-btn text-2xl text-zinc-600 transition-colors"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setRating(4)" class="star-btn text-2xl text-zinc-600 transition-colors"><i class="fa-solid fa-star"></i></button>
+                                <button type="button" onclick="setRating(5)" class="star-btn text-2xl text-zinc-600 transition-colors"><i class="fa-solid fa-star"></i></button>
+                            </div>
+                            <input type="hidden" id="surveyRating" value="5" required>
+                        </div>
+
+                        <!-- Q2: Interested Test Drive Isuzu Model (ระบุครบทุกรุ่น) -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">
+                                2. วันนี้คุณสนใจทดลองขับรถ ISUZU รุ่นใด? <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-car absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+                                <select id="surveyModel" required class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2.5 pl-10 pr-8 text-sm text-white appearance-none focus:outline-none focus:border-red-500">
+                                    <option value="" disabled selected>-- เลือกรุ่นรถที่สนใจทดลองขับ --</option>
+                                    <optgroup label="รถปิกอัพ ISUZU D-MAX">
+                                        <option value="D-MAX V-Cross 4x4">All-New Isuzu D-Max V-Cross 4x4</option>
+                                        <option value="D-MAX Hi-Lander 4 Door">Isuzu D-Max Hi-Lander 4 ประตู</option>
+                                        <option value="D-MAX Hi-Lander 2 Door">Isuzu D-Max Hi-Lander 2 ประตู</option>
+                                        <option value="D-MAX Cab4">Isuzu D-Max Cab4</option>
+                                        <option value="D-MAX Spacecab">Isuzu D-Max Spacecab</option>
+                                        <option value="D-MAX Spark (Single Cab)">Isuzu D-Max Spark (ตอนเดียว)</option>
+                                        <option value="D-MAX EV Concept">Isuzu D-Max EV Concept (รถไฟฟ้า 100%)</option>
+                                    </optgroup>
+                                    <optgroup label="รถอเนกประสงค์ ISUZU MU-X">
+                                        <option value="MU-X RS">All-New Isuzu MU-X RS</option>
+                                        <option value="MU-X Ultimate">All-New Isuzu MU-X Ultimate</option>
+                                        <option value="MU-X Elegant">All-New Isuzu MU-X Elegant</option>
+                                        <option value="MU-X Active">All-New Isuzu MU-X Active</option>
+                                    </optgroup>
+                                    <optgroup label="รถบรรทุกเพื่อการพาณิชย์ (Isuzu Trucks)">
+                                        <option value="ISUZU ELF (N-Series)">Isuzu Light Duty Truck (ELF / N-Series)</option>
+                                        <option value="ISUZU Forward (FRR/FTR)">Isuzu Medium Duty Truck (FRR / FTR)</option>
+                                        <option value="ISUZU King of Trucks (GXZ/FYH/FXZ)">Isuzu Heavy Duty Truck (GXZ / FYH / FXZ)</option>
+                                    </optgroup>
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <!-- Q3: Timeframe Plan -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">
+                                3. คุณวางแผนเข้ารับบริการ หรือ ซื้อรถเมื่อใด? <span class="text-red-500">*</span>
+                            </label>
+                            <div class="relative">
+                                <i class="fa-solid fa-calendar-days absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+                                <select id="surveyTimeframe" required class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2.5 pl-10 pr-8 text-sm text-white appearance-none focus:outline-none focus:border-red-500">
+                                    <option value="" disabled selected>-- เลือกระยะเวลาที่วางแผน --</option>
+                                    <option value="ภายใน 1 เดือน">ภายใน 1 เดือน</option>
+                                    <option value="1 - 3 เดือน">1 - 3 เดือน</option>
+                                    <option value="3 - 6 เดือน">3 - 6 เดือน</option>
+                                    <option value="ภายใน 1 ปี">ภายใน 1 ปี</option>
+                                    <option value="ยังไม่มีแผนที่แน่นอน">ยังไม่มีแผนที่แน่นอน</option>
+                                </select>
+                                <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-xs pointer-events-none"></i>
+                            </div>
+                        </div>
+
+                        <!-- Q4: Additional Suggestions -->
+                        <div>
+                            <label class="block text-xs font-medium text-zinc-300 mb-1">
+                                4. มีข้อเสนอแนะเพิ่มเติมหรือไม่?
+                            </label>
+                            <textarea id="surveyFeedback" rows="2" placeholder="ความคิดเห็น หรือข้อเสนอแนะเพิ่มเติม..." 
+                                class="w-full bg-zinc-900 border border-zinc-700 rounded-xl py-2 px-3.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full btn-isuzu text-white font-bold py-3.5 px-4 rounded-xl text-base flex items-center justify-center space-x-2 mt-2 transition">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>บันทึกข้อมูลเข้าสู่ Canva Sheet</span>
+                        </button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- FINAL THANK YOU SCREEN -->
+            <section id="screen-thanks" class="hidden p-5 flex flex-col flex-1 justify-center items-center text-center transition-all duration-300">
+                <div class="w-20 h-20 bg-red-600/20 text-red-500 rounded-full flex items-center justify-center text-4xl mb-4 border border-red-500/30 floating">
+                    <i class="fa-solid fa-circle-check"></i>
+                </div>
+                <h2 class="text-2xl font-black text-white mb-2">บันทึกข้อมูลเรียบร้อยแล้ว!</h2>
+                <p class="text-xs text-zinc-300 max-w-xs mb-6 leading-relaxed">
+                    ขอบคุณที่ร่วมสนุกกับ <span class="text-red-400 font-semibold">Isuzu Eco-Driving Challenge</span> ข้อมูลทั้งหมดถูกเชื่อมต่อไปยัง Canva Sheet เรียบร้อยแล้ว
+                </p>
+
+                <!-- Mock Voucher Card -->
+                <div class="bg-gradient-to-r from-zinc-900 via-zinc-800 to-zinc-900 p-4 rounded-2xl border border-dashed border-red-500/60 w-full mb-6 text-left shadow-lg">
+                    <div class="text-[10px] text-zinc-400 uppercase font-bold">E-Voucher สิทธิ์พิเศษสำหรับผู้ร่วมเล่นเกม</div>
+                    <div class="text-base font-bold text-red-400 my-1">ISUZU ECO VIP SPECIAL PRIVILEGE</div>
+                    <div class="text-[11px] text-zinc-300">รหัสส่วนลด/ยืนยันสิทธิ์: <span id="voucherCode" class="text-emerald-400 font-mono font-bold">ISZ-8892</span></div>
+                </div>
+
+                <div class="space-y-2.5 w-full">
+                    <button onclick="restartApp()" class="w-full bg-zinc-800 hover:bg-zinc-700 text-white font-bold py-3 px-4 rounded-xl text-sm border border-zinc-700 transition">
+                        <i class="fa-solid fa-rotate-right mr-2"></i>เล่นใหม่อีกครั้ง
+                    </button>
+                    <button onclick="toggleAdminModal()" class="w-full bg-zinc-900 hover:bg-zinc-800 text-zinc-400 font-medium py-2.5 px-4 rounded-xl text-xs border border-zinc-800 transition">
+                        <i class="fa-solid fa-table mr-1 text-red-500"></i> เปิดดูตาราง Canva Sheet (Admin)
+                    </button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- CANVA SHEET DATA MODAL / ADMIN DASHBOARD -->
+    <div id="adminModal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden flex items-center justify-center p-3">
+        <div class="bg-zinc-900 border border-zinc-800 rounded-2xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+            <!-- Modal Header -->
+            <div class="p-4 border-b border-zinc-800 flex items-center justify-between bg-zinc-950">
+                <div class="flex items-center space-x-2">
+                    <div class="bg-red-600 text-white text-xs font-bold px-2 py-1 rounded">CANVA SHEET</div>
+                    <div>
+                        <h3 class="text-sm font-bold text-white">ตารางบันทึกข้อมูล (Canva Sheet Synchronizer)</h3>
+                        <p class="text-[10px] text-zinc-400">Customer Info + Game Result + Customer Insight</p>
+                    </div>
+                </div>
+                <button onclick="toggleAdminModal()" class="text-zinc-400 hover:text-white p-1 text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Modal Content Table -->
+            <div class="p-4 overflow-y-auto flex-1">
+                <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+                    <span class="text-xs text-zinc-400">จำนวนข้อมูลทั้งหมด: <span id="adminDataCount" class="text-white font-bold">0</span> รายการ</span>
+                    <button onclick="exportToCSV()" class="bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg flex items-center space-x-1.5 transition">
+                        <i class="fa-solid fa-file-csv"></i>
+                        <span>Export CSV (Canva Sheet)</span>
+                    </button>
+                </div>
+
+                <div class="overflow-x-auto border border-zinc-800 rounded-xl">
+                    <table class="w-full text-left text-xs text-zinc-300">
+                        <thead class="bg-zinc-950 text-zinc-400 uppercase text-[10px] tracking-wider">
+                            <tr>
+                                <th class="p-2.5 border-b border-zinc-800">วันที่-เวลา</th>
+                                <th class="p-2.5 border-b border-zinc-800">ชื่อ-นามสกุล</th>
+                                <th class="p-2.5 border-b border-zinc-800">เบอร์โทร</th>
+                                <th class="p-2.5 border-b border-zinc-800">รุ่นรถ Isuzu ปัจจุบัน</th>
+                                <th class="p-2.5 border-b border-zinc-800">อัตราประหยัด</th>
+                                <th class="p-2.5 border-b border-zinc-800">คะแนนดาว</th>
+                                <th class="p-2.5 border-b border-zinc-800">รุ่นที่สนใจทดลองขับ</th>
+                                <th class="p-2.5 border-b border-zinc-800">ระยะเวลาวางแผน</th>
+                                <th class="p-2.5 border-b border-zinc-800">ข้อเสนอแนะ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminTableBody">
+                            <!-- Injected via JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-3 border-t border-zinc-800 bg-zinc-950 text-right">
+                <button onclick="toggleAdminModal()" class="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs px-4 py-2 rounded-lg transition">ปิดหน้าต่าง</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Application State Object
+        const state = {
+            registeredUser: {
+                name: '',
+                phone: '',
+                model: '',
+                pdpa: false
+            },
+            gameResult: {
+                playDate: '',
+                score: 0,
+                kmPerLiter: 0
+            },
+            customerInsight: {
+                satisfaction: 5,
+                interestedModel: '',
+                timeframe: '',
+                feedback: ''
+            },
+            leadsDatabase: []
+        };
+
+        // Web Audio API Sound Synthesizer (No external audio file dependencies)
+        let audioCtx = null;
+        function playSound(type) {
+            try {
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (audioCtx.state === 'suspended') {
+                    audioCtx.resume();
+                }
+
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'fuel') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+                    osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15); // A5
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.15);
+                } else if (type === 'brake') {
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                    osc.frequency.linearRampToValueAtTime(80, audioCtx.currentTime + 0.2);
+                    gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                    gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.2);
+                    osc.start();
+                    osc.stop(audioCtx.currentTime + 0.2);
+                }
+            } catch(e) {
+                // Audio fallback silence
+            }
+        }
+
+        function initDataStore() {
+            const saved = localStorage.getItem('isuzu_eco_canva_leads');
+            if (saved) {
+                try {
+                    state.leadsDatabase = JSON.parse(saved);
+                } catch(e) {
+                    state.leadsDatabase = [];
+                }
+            } else {
+                // Initial seed mock data for Canva sheet view
+                state.leadsDatabase = [
+                    {
+                        playDate: '2026-08-21 09:30',
+                        name: 'สมเกียรติ มั่นคง',
+                        phone: '0812345678',
+                        model: 'D-MAX Hi-Lander 4 Door',
+                        kmPerLiter: '22.8',
+                        score: '1850',
+                        satisfaction: '5',
+                        interestedModel: 'MU-X RS',
+                        timeframe: 'ภายใน 1 เดือน',
+                        feedback: 'ระบบเกมเล่นง่าย เข้าใจเรื่องการเลี้ยงรอบเครื่องยนต์ได้ดีมาก'
+                    }
+                ];
+                saveToLocalStorage();
+            }
+            updateAdminBadge();
+        }
+
+        function saveToLocalStorage() {
+            localStorage.setItem('isuzu_eco_canva_leads', JSON.stringify(state.leadsDatabase));
+            updateAdminBadge();
+        }
+
+        function updateAdminBadge() {
+            document.getElementById('leadCountBadge').innerText = `${state.leadsDatabase.length} รายการ`;
+            document.getElementById('adminDataCount').innerText = state.leadsDatabase.length;
+        }
+
+        function showScreen(screenId) {
+            const screens = ['screen-register', 'screen-game', 'screen-result', 'screen-survey', 'screen-thanks'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    if (id === screenId) {
+                        el.classList.remove('hidden');
+                        el.classList.add('flex');
+                    } else {
+                        el.classList.add('hidden');
+                        el.classList.remove('flex');
+                    }
+                }
+            });
+        }
+
+        // Screen 1 Registration Submission
+        function handleRegisterSubmit(e) {
+            e.preventDefault();
+            state.registeredUser.name = document.getElementById('regName').value.trim();
+            state.registeredUser.phone = document.getElementById('regPhone').value.trim();
+            state.registeredUser.model = document.getElementById('regModel').value;
+            state.registeredUser.pdpa = document.getElementById('regPdpa').checked;
+
+            if (!state.registeredUser.name || !state.registeredUser.phone || !state.registeredUser.model || !state.registeredUser.pdpa) {
+                return;
+            }
+
+            // Sync Screen 3 dropdown default selection to same model family
+            const surveySelect = document.getElementById('surveyModel');
+            if (surveySelect) {
+                surveySelect.value = state.registeredUser.model;
+            }
+
+            // Transition to Game Screen
+            showScreen('screen-game');
+            setupCanvas();
+        }
+
+        // Canvas Game Engine Variables
+        let canvas, ctx;
+        let gameActive = false;
+        let gameTimer = 45; // 45 Seconds gameplay
+        let timerInterval = null;
+        let animationFrameId = null;
+
+        let player = {
+            lane: 1, // 0: Left, 1: Center, 2: Right
+            x: 0,
+            y: 0,
+            width: 42,
+            height: 75,
+            targetX: 0
+        };
+
+        let ecoState = {
+            rpm: 2000, // Eco range target: 1500 - 2500 RPM
+            pedalPressed: false,
+            kmL: 18.5,
+            score: 0
+        };
+
+        let items = [];
+
+        function setupCanvas() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+
+            // Controls
+            document.getElementById('btnLeft').onclick = () => moveLane(-1);
+            document.getElementById('btnRight').onclick = () => moveLane(1);
+
+            const pedalBtn = document.getElementById('btnPedal');
+            const startPedal = (e) => { e.preventDefault(); ecoState.pedalPressed = true; };
+            const stopPedal = (e) => { e.preventDefault(); ecoState.pedalPressed = false; };
+
+            pedalBtn.addEventListener('mousedown', startPedal);
+            pedalBtn.addEventListener('mouseup', stopPedal);
+            pedalBtn.addEventListener('mouseleave', stopPedal);
+            pedalBtn.addEventListener('touchstart', startPedal);
+            pedalBtn.addEventListener('touchend', stopPedal);
+
+            window.onkeydown = (e) => {
+                if (e.key === 'ArrowLeft') moveLane(-1);
+                if (e.key === 'ArrowRight') moveLane(1);
+                if (e.key === ' ' || e.key === 'ArrowUp') ecoState.pedalPressed = true;
+            };
+            window.onkeyup = (e) => {
+                if (e.key === ' ' || e.key === 'ArrowUp') ecoState.pedalPressed = false;
+            };
+        }
+
+        function resizeCanvas() {
+            if (!canvas) return;
+            const parent = canvas.parentElement;
+            canvas.width = parent.clientWidth;
+            canvas.height = parent.clientHeight;
+            player.y = canvas.height - 100;
+            updatePlayerX();
+        }
+
+        function moveLane(dir) {
+            player.lane = Math.max(0, Math.min(2, player.lane + dir));
+            updatePlayerX();
+        }
+
+        function updatePlayerX() {
+            const laneWidth = canvas.width / 3;
+            player.targetX = (player.lane * laneWidth) + (laneWidth / 2) - (player.width / 2);
+        }
+
+        function startGameLoop() {
+            document.getElementById('gameStartOverlay').classList.add('hidden');
+            gameActive = true;
+            gameTimer = 45;
+            ecoState.score = 0;
+            ecoState.kmL = 18.5;
+            ecoState.rpm = 2000;
+            items = [];
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                if (!gameActive) return;
+                gameTimer--;
+                document.getElementById('gameTimer').innerText = `${gameTimer}s`;
+
+                if (gameTimer <= 0) {
+                    endGame();
+                }
+            }, 1000);
+
+            let lastSpawn = Date.now();
+            let roadOffset = 0;
+
+            function render() {
+                if (!gameActive) return;
+
+                // Clear Canvas background
+                ctx.fillStyle = '#121316';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+                // Road Lane Markings
+                roadOffset = (roadOffset + 5) % 30;
+                const laneW = canvas.width / 3;
+                ctx.strokeStyle = '#3f3f46';
+                ctx.setLineDash([15, 15]);
+                ctx.lineDashOffset = -roadOffset;
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.moveTo(laneW, 0); ctx.lineTo(laneW, canvas.height);
+                ctx.moveTo(laneW * 2, 0); ctx.lineTo(laneW * 2, canvas.height);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Smooth player X interpolation
+                player.x += (player.targetX - player.x) * 0.25;
+
+                // RPM Pedal Rev Logic
+                if (ecoState.pedalPressed) {
+                    ecoState.rpm += 45;
+                } else {
+                    ecoState.rpm -= 35;
+                }
+                ecoState.rpm = Math.max(800, Math.min(4000, ecoState.rpm));
+
+                // RPM Gauge Bar update
+                const rpmBar = document.getElementById('rpmBar');
+                const rpmStatus = document.getElementById('rpmStatus');
+                const rpmPercent = ((ecoState.rpm - 800) / (4000 - 800)) * 100;
+                rpmBar.style.width = `${Math.min(100, Math.max(5, rpmPercent))}%`;
+
+                // ECO Zone scoring (1500 - 2500 RPM)
+                if (ecoState.rpm >= 1500 && ecoState.rpm <= 2500) {
+                    ecoState.score += 2;
+                    ecoState.kmL = Math.min(25.5, ecoState.kmL + 0.02);
+                    rpmStatus.innerText = "ECO ★";
+                    rpmStatus.className = "text-[10px] font-bold text-emerald-400";
+                } else if (ecoState.rpm > 2500) {
+                    ecoState.kmL = Math.max(10.0, ecoState.kmL - 0.03);
+                    rpmStatus.innerText = "HIGH REV";
+                    rpmStatus.className = "text-[10px] font-bold text-red-500";
+                } else {
+                    rpmStatus.innerText = "IDLE";
+                    rpmStatus.className = "text-[10px] font-bold text-amber-400";
+                }
+
+                // Update HUD Text
+                document.getElementById('gameKmPerLiter').innerHTML = `${ecoState.kmL.toFixed(1)} <span class="text-[10px] text-zinc-400 font-normal">กม./ล.</span>`;
+                document.getElementById('gameScore').innerText = ecoState.score;
+
+                // Spawn Fuel or Obstacle items
+                if (Date.now() - lastSpawn > 1100) {
+                    const itemLane = Math.floor(Math.random() * 3);
+                    const isFuel = Math.random() > 0.35;
+                    items.push({
+                        lane: itemLane,
+                        x: (itemLane * laneW) + (laneW / 2) - 14,
+                        y: -30,
+                        type: isFuel ? 'fuel' : 'brake',
+                        size: 28
+                    });
+                    lastSpawn = Date.now();
+                }
+
+                for (let i = items.length - 1; i >= 0; i--) {
+                    let item = items[i];
+                    item.y += 4.8;
+
+                    if (item.type === 'fuel') {
+                        // Fuel Drop Bubble
+                        ctx.fillStyle = '#3B82F6';
+                        ctx.beginPath();
+                        ctx.arc(item.x + 14, item.y + 14, 12, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = '10px sans-serif';
+                        ctx.fillText('💧', item.x + 8, item.y + 18);
+                    } else {
+                        // Brake Hazard
+                        ctx.fillStyle = '#EF4444';
+                        ctx.beginPath();
+                        ctx.arc(item.x + 14, item.y + 14, 12, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.fillStyle = '#FFFFFF';
+                        ctx.font = '10px sans-serif';
+                        ctx.fillText('⚠️', item.x + 8, item.y + 18);
+                    }
+
+                    // Collision detection
+                    if (
+                        item.y + item.size >= player.y &&
+                        item.y <= player.y + player.height &&
+                        Math.abs((item.x + 14) - (player.x + player.width / 2)) < 24
+                    ) {
+                        if (item.type === 'fuel') {
+                            playSound('fuel');
+                            ecoState.score += 60;
+                            ecoState.kmL = Math.min(25.5, ecoState.kmL + 0.8);
+                        } else {
+                            playSound('brake');
+                            ecoState.kmL = Math.max(10.0, ecoState.kmL - 1.5);
+                            ecoState.score = Math.max(0, ecoState.score - 25);
+                        }
+                        items.splice(i, 1);
+                        continue;
+                    }
+
+                    if (item.y > canvas.height + 40) {
+                        items.splice(i, 1);
+                    }
+                }
+
+                // Draw Isuzu Pick-up Truck Graphic
+                ctx.fillStyle = '#E2001A'; // Isuzu Red
+                ctx.beginPath();
+                ctx.roundRect(player.x, player.y, player.width, player.height, 6);
+                ctx.fill();
+
+                // Cabin / Windshield
+                ctx.fillStyle = '#18181B';
+                ctx.fillRect(player.x + 4, player.y + 14, player.width - 8, 20);
+
+                // Headlights
+                ctx.fillStyle = '#FEF08A';
+                ctx.fillRect(player.x + 3, player.y + 2, 7, 4);
+                ctx.fillRect(player.x + player.width - 10, player.y + 2, 7, 4);
+
+                // Isuzu Brand Hood Text
+                ctx.fillStyle = '#FFFFFF';
+                ctx.font = 'bold 8px sans-serif';
+                ctx.fillText('ISUZU', player.x + 7, player.y + player.height - 8);
+
+                animationFrameId = requestAnimationFrame(render);
+            }
+
+            animationFrameId = requestAnimationFrame(render);
+        }
+
+        function endGame() {
+            gameActive = false;
+            clearInterval(timerInterval);
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+            const now = new Date();
+            state.gameResult.playDate = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}-${String(now.getDate()).padStart(2,'0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+            state.gameResult.score = ecoState.score;
+            state.gameResult.kmPerLiter = ecoState.kmL.toFixed(1);
+
+            document.getElementById('resultModelText').innerText = `รุ่นรถที่ลงทะเบียน: ${state.registeredUser.model}`;
+            document.getElementById('resKmL').innerHTML = `${state.gameResult.kmPerLiter} <span class="text-xs text-zinc-400 font-normal">กม./ล.</span>`;
+            document.getElementById('resScore').innerText = state.gameResult.score;
+
+            if (ecoState.kmL >= 20.0) {
+                document.getElementById('resultRankTitle').innerText = "ระดับ: Master Eco Driver! (ยอดเยี่ยม)";
+            } else if (ecoState.kmL >= 16.0) {
+                document.getElementById('resultRankTitle').innerText = "ระดับ: Pro Eco Driver (ประหยัดมาก)";
+            } else {
+                document.getElementById('resultRankTitle').innerText = "ระดับ: Standard Eco Driver";
+            }
+
+            showScreen('screen-result');
+        }
+
+        function goToSurvey() {
+            showScreen('screen-survey');
+        }
+
+        function setRating(stars) {
+            state.customerInsight.satisfaction = stars;
+            document.getElementById('surveyRating').value = stars;
+            const buttons = document.querySelectorAll('#starRatingGroup .star-btn');
+            buttons.forEach((btn, idx) => {
+                if (idx < stars) {
+                    btn.className = "star-btn text-2xl text-amber-400 transition-colors scale-110";
+                } else {
+                    btn.className = "star-btn text-2xl text-zinc-600 transition-colors";
+                }
+            });
+        }
+
+        function handleSurveySubmit(e) {
+            e.preventDefault();
+            state.customerInsight.interestedModel = document.getElementById('surveyModel').value;
+            state.customerInsight.timeframe = document.getElementById('surveyTimeframe').value;
+            state.customerInsight.feedback = document.getElementById('surveyFeedback').value.trim();
+
+            // Consolidated record matching prompt specs
+            const fullRecord = {
+                playDate: state.gameResult.playDate,
+                name: state.registeredUser.name,
+                phone: state.registeredUser.phone,
+                model: state.registeredUser.model,
+                kmPerLiter: state.gameResult.kmPerLiter,
+                score: state.gameResult.score,
+                satisfaction: state.customerInsight.satisfaction,
+                interestedModel: state.customerInsight.interestedModel,
+                timeframe: state.customerInsight.timeframe,
+                feedback: state.customerInsight.feedback || '-'
+            };
+
+            state.leadsDatabase.unshift(fullRecord);
+            saveToLocalStorage();
+
+            document.getElementById('voucherCode').innerText = `ISZ-${Math.floor(1000 + Math.random() * 9000)}`;
+            showScreen('screen-thanks');
+        }
+
+        function restartApp() {
+            document.getElementById('registerForm').reset();
+            document.getElementById('surveyForm').reset();
+            setRating(5);
+            document.getElementById('gameStartOverlay').classList.remove('hidden');
+            showScreen('screen-register');
+        }
+
+        function toggleAdminModal() {
+            const modal = document.getElementById('adminModal');
+            if (modal.classList.contains('hidden')) {
+                renderAdminTable();
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminTableBody');
+            tbody.innerHTML = '';
+
+            if (state.leadsDatabase.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center p-4 text-zinc-500">ยังไม่มีข้อมูลใน Canva Sheet</td></tr>`;
+                return;
+            }
+
+            state.leadsDatabase.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-zinc-800/60 hover:bg-zinc-800/40";
+                tr.innerHTML = `
+                    <td class="p-2.5 whitespace-nowrap text-zinc-400">${item.playDate}</td>
+                    <td class="p-2.5 font-bold text-white whitespace-nowrap">${item.name}</td>
+                    <td class="p-2.5 whitespace-nowrap text-zinc-300">${item.phone}</td>
+                    <td class="p-2.5 whitespace-nowrap text-red-400 font-medium">${item.model}</td>
+                    <td class="p-2.5 whitespace-nowrap text-emerald-400 font-bold">${item.kmPerLiter} กม./ล. (${item.score} pt)</td>
+                    <td class="p-2.5 whitespace-nowrap text-amber-400">★ ${item.satisfaction}</td>
+                    <td class="p-2.5 whitespace-nowrap text-zinc-200 font-medium">${item.interestedModel}</td>
+                    <td class="p-2.5 whitespace-nowrap text-zinc-300">${item.timeframe}</td>
+                    <td class="p-2.5 text-zinc-400 max-w-xs truncate">${item.feedback}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function exportToCSV() {
+            if (state.leadsDatabase.length === 0) return;
+
+            const headers = [
+                "Play Date (วันที่เล่น)", 
+                "Customer Name (ชื่อ-นามสกุล)", 
+                "Phone Number (เบอร์โทร)", 
+                "Current Isuzu Model (รุ่นรถปัจจุบัน)", 
+                "Fuel Efficiency (กม./ลิตร)", 
+                "Game Score (คะแนน)", 
+                "Satisfaction Stars (ความพึงพอใจ)", 
+                "Interested Isuzu Model (รุ่นที่สนใจทดลองขับ)", 
+                "Purchase Timeframe (ระยะเวลา)", 
+                "Feedback (ข้อเสนอแนะ)"
+            ];
+
+            const rows = state.leadsDatabase.map(d => [
+                `"${d.playDate}"`,
+                `"${d.name}"`,
+                `"${d.phone}"`,
+                `"${d.model}"`,
+                `"${d.kmPerLiter}"`,
+                `"${d.score}"`,
+                `"${d.satisfaction}"`,
+                `"${d.interestedModel}"`,
+                `"${d.timeframe}"`,
+                `"${d.feedback.replace(/"/g, '""')}"`
+            ]);
+
+            const csvContent = "\uFEFF" + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Isuzu_EcoDriving_CanvaSheet_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        window.onload = function() {
+            initDataStore();
+            setRating(5);
+        };
+    </script>
+</body>
+</html>
